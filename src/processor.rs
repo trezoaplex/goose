@@ -5,26 +5,26 @@ use anyhow::Result;
 use borsh::BorshDeserialize;
 use console::style;
 use futures::StreamExt;
-use mpl_migration_validator::{
+use tpl_migration_validator::{
     state::{MigrationState, UnlockMethod},
     utils::find_migration_state_pda,
     PROGRAM_SIGNER,
 };
-use mpl_token_metadata::{
+use tpl_token_metadata::{
     pda::find_metadata_account,
     state::{Metadata, TokenMetadataAccount, TokenStandard},
 };
 use serde::{Deserialize, Serialize};
-use solana_client::rpc_client::RpcClient;
-use solana_program::{
+use trezoa_client::rpc_client::RpcClient;
+use trezoa_program::{
     bpf_loader_upgradeable::UpgradeableLoaderState, program_pack::Pack, pubkey::Pubkey,
 };
-use solana_sdk::{
+use trezoa_sdk::{
     signature::{Keypair, Signature},
     signer::Signer,
     transaction::Transaction,
 };
-use spl_token::state::Account as TokenAccount;
+use tpl_token::state::Account as TokenAccount;
 use tokio::sync::{Mutex, Semaphore};
 
 use crate::{
@@ -71,7 +71,7 @@ pub fn process_initialize(
     spinner.finish();
 
     let cluster = get_cluster(&config.client)?;
-    let link = format!("https://explorer.solana.com/tx/{sig}?cluster={cluster}");
+    let link = format!("https://explorer.trezoa.com/tx/{sig}?cluster={cluster}");
     println!(
         "Intialized migration state successfully in tx: {}",
         style(link).green()
@@ -134,7 +134,7 @@ pub fn process_initialize_msg(
 pub fn process_initialize_signer(keypair: Option<PathBuf>, rpc_url: Option<String>) -> Result<()> {
     let config = setup::CliConfig::new(keypair, rpc_url)?;
 
-    let instruction = mpl_migration_validator::instruction::init_signer(config.keypair.pubkey());
+    let instruction = tpl_migration_validator::instruction::init_signer(config.keypair.pubkey());
     let spinner = spinner_with_style();
     spinner.set_message("Initializing program signer...");
     let recent_blockhash = config.client.get_latest_blockhash()?;
@@ -174,7 +174,7 @@ pub fn process_close(
     spinner.finish();
 
     let cluster = get_cluster(&config.client)?;
-    let link = format!("https://explorer.solana.com/tx/{sig}?cluster={cluster}");
+    let link = format!("https://explorer.trezoa.com/tx/{sig}?cluster={cluster}");
     println!(
         "Canceled migration successfully in tx: {}",
         style(link).green()
@@ -204,10 +204,10 @@ pub fn process_get_state(
 pub fn process_get_all_states(keypair: Option<PathBuf>, rpc_url: Option<String>) -> Result<()> {
     let config = setup::CliConfig::new(keypair, rpc_url)?;
 
-    // Get all the program accounts for mpl-migration-validator.
+    // Get all the program accounts for tpl-migration-validator.
     let account_results = config
         .client
-        .get_program_accounts(&mpl_migration_validator::ID)?;
+        .get_program_accounts(&tpl_migration_validator::ID)?;
 
     let cluster = get_cluster(&config.client)?;
 
@@ -274,7 +274,7 @@ pub fn process_update(
     spinner.finish();
 
     let cluster = get_cluster(&config.client)?;
-    let link = format!("https://explorer.solana.com/tx/{sig}?cluster={cluster}");
+    let link = format!("https://explorer.trezoa.com/tx/{sig}?cluster={cluster}");
     println!(
         "Updated migration state successfully in tx: {}",
         style(link).green()
@@ -333,7 +333,7 @@ pub fn process_start(
     spinner.finish();
 
     let cluster = get_cluster(&config.client)?;
-    let link = format!("https://explorer.solana.com/tx/{sig}?cluster={cluster}");
+    let link = format!("https://explorer.trezoa.com/tx/{sig}?cluster={cluster}");
     println!(
         "Started migration successfully in tx: {}",
         style(link).green()
@@ -377,7 +377,7 @@ pub async fn process_migrate(
 
     let rule_set = migrate_state.collection_info.rule_set;
 
-    let completed_mints: Arc<Mutex<Vec<MigratedMint>>> = Arc::new(Mutex::new(Vec::new()));
+    let cotpleted_mints: Arc<Mutex<Vec<MigratedMint>>> = Arc::new(Mutex::new(Vec::new()));
     let errors: Arc<Mutex<Vec<MigrationError>>> = Arc::new(Mutex::new(Vec::new()));
 
     let keypair = Arc::new(config.keypair);
@@ -391,7 +391,7 @@ pub async fn process_migrate(
     for item_mint in mints {
         let permit = Arc::clone(&semaphore).acquire_owned().await.unwrap();
         let pb = pb.clone();
-        let completed_mints = completed_mints.clone();
+        let cotpleted_mints = cotpleted_mints.clone();
         let errors = errors.clone();
         let keypair = keypair.clone();
         let client = client.clone();
@@ -408,7 +408,7 @@ pub async fn process_migrate(
             };
             match migrate_mint(args).await {
                 Ok(sig) => {
-                    completed_mints.lock().await.push(MigratedMint {
+                    cotpleted_mints.lock().await.push(MigratedMint {
                         sig: sig.to_string(),
                         item_mint: item_mint.to_string(),
                     });
@@ -429,17 +429,17 @@ pub async fn process_migrate(
         task?;
     }
 
-    let completed_mints = Arc::try_unwrap(completed_mints).unwrap().into_inner();
+    let cotpleted_mints = Arc::try_unwrap(cotpleted_mints).unwrap().into_inner();
     let errors = Arc::try_unwrap(errors).unwrap().into_inner();
 
-    println!("Migrated {} mints", completed_mints.len());
+    println!("Migrated {} mints", cotpleted_mints.len());
     println!("Failed to migrate {} mints", errors.len());
 
     let success_name = format!("{collection_mint}_migrated_mints.json");
     let failures_name = format!("{collection_mint}_failed_mints.json");
     let f = File::create(success_name)?;
     let e = File::create(failures_name)?;
-    serde_json::to_writer_pretty(f, &completed_mints)?;
+    serde_json::to_writer_pretty(f, &cotpleted_mints)?;
     serde_json::to_writer_pretty(e, &errors)?;
 
     Ok(())
@@ -511,7 +511,7 @@ pub async fn process_check(
         .map(|s| Pubkey::from_str(&s).unwrap())
         .collect();
 
-    let completed_mints: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let cotpleted_mints: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let unmigrated_mints: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let errors: Arc<Mutex<Vec<MigrationError>>> = Arc::new(Mutex::new(Vec::new()));
 
@@ -525,7 +525,7 @@ pub async fn process_check(
     for item_mint in mints {
         let permit = Arc::clone(&semaphore).acquire_owned().await.unwrap();
         let pb = pb.clone();
-        let completed_mints = completed_mints.clone();
+        let cotpleted_mints = cotpleted_mints.clone();
         let unmigrated_mints = unmigrated_mints.clone();
         let errors = errors.clone();
         let client = client.clone();
@@ -561,7 +561,7 @@ pub async fn process_check(
 
             if let Some(token_standard) = md.token_standard {
                 if token_standard == TokenStandard::ProgrammableNonFungible {
-                    completed_mints.lock().await.push(item_mint.to_string());
+                    cotpleted_mints.lock().await.push(item_mint.to_string());
                 } else {
                     unmigrated_mints.lock().await.push(item_mint.to_string());
                 }
@@ -577,11 +577,11 @@ pub async fn process_check(
         task?;
     }
 
-    let completed_mints = Arc::try_unwrap(completed_mints).unwrap().into_inner();
+    let cotpleted_mints = Arc::try_unwrap(cotpleted_mints).unwrap().into_inner();
     let unmigrated_mints = Arc::try_unwrap(unmigrated_mints).unwrap().into_inner();
     let errors = Arc::try_unwrap(errors).unwrap().into_inner();
 
-    println!("Migrated {} mints", completed_mints.len());
+    println!("Migrated {} mints", cotpleted_mints.len());
     println!("Unmigrated {} mints", unmigrated_mints.len());
     println!("Encountered {} errors", errors.len());
 
@@ -593,7 +593,7 @@ pub async fn process_check(
     let u = File::create(unmigrated_name)?;
     let e = File::create(errors_name)?;
 
-    serde_json::to_writer_pretty(m, &completed_mints)?;
+    serde_json::to_writer_pretty(m, &cotpleted_mints)?;
     serde_json::to_writer_pretty(u, &unmigrated_mints)?;
     serde_json::to_writer_pretty(e, &errors)?;
 

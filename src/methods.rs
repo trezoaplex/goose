@@ -1,12 +1,12 @@
 use anyhow::Result;
 use borsh::BorshDeserialize;
-use mpl_migration_validator::{
+use tpl_migration_validator::{
     instruction::{InitializeArgs, UpdateArgs},
     state::{MigrationState, UnlockMethod},
 };
-use solana_client::rpc_client::RpcClient;
-use solana_program::{message::Message, pubkey::Pubkey};
-use solana_sdk::{
+use trezoa_client::rpc_client::RpcClient;
+use trezoa_program::{message::Message, pubkey::Pubkey};
+use trezoa_sdk::{
     signature::{Keypair, Signature, Signer},
     transaction::Transaction,
 };
@@ -40,7 +40,7 @@ pub fn initialize(params: InitializeParams) -> Result<Signature> {
         collection_size,
     };
 
-    let instruction = mpl_migration_validator::instruction::initialize(
+    let instruction = tpl_migration_validator::instruction::initialize(
         payer.pubkey(),
         authority.pubkey(),
         collection_mint,
@@ -87,7 +87,7 @@ pub fn initialize_msg(params: InitializeMsgParams) -> Result<String> {
     };
 
     let instruction =
-        mpl_migration_validator::instruction::initialize(payer, authority, collection_mint, args);
+        tpl_migration_validator::instruction::initialize(payer, authority, collection_mint, args);
 
     let message = Message::new(&[instruction], Some(&payer));
     Ok(bs58::encode(message.serialize()).into_string())
@@ -109,7 +109,7 @@ pub fn close(params: CloseParams) -> Result<Signature> {
     let migrate_state_pubkey = find_migrate_state_pda(&collection_mint).0;
 
     let instruction =
-        mpl_migration_validator::instruction::close(authority.pubkey(), migrate_state_pubkey);
+        tpl_migration_validator::instruction::close(authority.pubkey(), migrate_state_pubkey);
 
     let recent_blockhash = client.get_latest_blockhash()?;
 
@@ -151,7 +151,7 @@ pub fn update(params: UpdateParams) -> Result<Signature> {
     };
 
     let instruction =
-        mpl_migration_validator::instruction::update(authority.pubkey(), migration_state, args);
+        tpl_migration_validator::instruction::update(authority.pubkey(), migration_state, args);
 
     let recent_blockhash = client.get_latest_blockhash()?;
 
@@ -193,7 +193,7 @@ pub fn update_msg(params: UpdateMsgParams) -> Result<String> {
     };
 
     let instruction =
-        mpl_migration_validator::instruction::update(authority_pubkey, migration_state, args);
+        tpl_migration_validator::instruction::update(authority_pubkey, migration_state, args);
 
     let message = Message::new(&[instruction], Some(&authority.pubkey()));
     Ok(bs58::encode(message.serialize()).into_string())
@@ -212,7 +212,7 @@ pub fn start(params: StartParams) -> Result<Signature> {
         collection_mint,
     } = params;
 
-    let instruction = mpl_migration_validator::instruction::start(
+    let instruction = tpl_migration_validator::instruction::start(
         authority.pubkey(),
         authority.pubkey(),
         collection_mint,
@@ -277,7 +277,7 @@ pub fn migrate_item(params: MigrateParams) -> Result<Signature> {
         rule_set,
     } = params;
 
-    let instruction = mpl_migration_validator::instruction::migrate_item(
+    let instruction = tpl_migration_validator::instruction::migrate_item(
         payer.pubkey(),
         item_mint,
         item_token,

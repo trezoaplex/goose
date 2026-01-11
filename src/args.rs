@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use solana_program::pubkey::Pubkey;
+use trezoa_program::pubkey::Pubkey;
 
 #[derive(Parser)]
 #[clap(author, version, about)]
@@ -10,7 +10,7 @@ pub struct Args {
     #[arg(short, long, global = true)]
     pub keypair_path: Option<PathBuf>,
 
-    /// RPC URL for the Solana cluster.
+    /// RPC URL for the Trezoa cluster.
     #[arg(short, long, global = true)]
     pub rpc_url: Option<String>,
 

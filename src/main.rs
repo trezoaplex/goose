@@ -8,7 +8,7 @@ use goose::{
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    solana_logger::setup_with_default("solana=error");
+    trezoa_logger::setup_with_default("trezoa=error");
 
     let args = args::Args::parse();
 

@@ -4,6 +4,6 @@ use thiserror::Error;
 pub enum CliError {
     #[error("Invalid unlock method. Must be one of: Timed, Vote")]
     InvalidUnlockMethod,
-    #[error("No Solana CLI config file found.")]
-    MissingSolanaConfig,
+    #[error("No Trezoa CLI config file found.")]
+    MissingTrezoaConfig,
 }

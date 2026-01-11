@@ -1,8 +1,8 @@
 use anyhow::{anyhow, Result};
 use dirs::home_dir;
 use serde::{Deserialize, Serialize};
-use solana_client::rpc_client::RpcClient;
-use solana_sdk::{
+use trezoa_client::rpc_client::RpcClient;
+use trezoa_sdk::{
     clock::Slot,
     commitment_config::CommitmentConfig,
     hash::Hash,
@@ -11,7 +11,7 @@ use solana_sdk::{
 use std::{fs::File, path::PathBuf, str::FromStr};
 
 #[derive(Debug, Deserialize, Serialize)]
-struct SolanaConfig {
+struct TrezoaConfig {
     pub json_rpc_url: String,
     pub keypair_path: String,
     pub commitment: String,
@@ -31,7 +31,7 @@ pub struct CliConfigBuilder {
     pub commitment: Option<String>,
 }
 
-impl CliConfigBuilder {
+itpl CliConfigBuilder {
     pub fn new() -> Self {
         Self {
             json_rpc_url: None,
@@ -84,12 +84,12 @@ impl CliConfigBuilder {
     }
 }
 
-impl CliConfig {
+itpl CliConfig {
     pub fn new(keypair_path: Option<PathBuf>, rpc_url: Option<String>) -> Result<Self> {
         let mut builder = CliConfigBuilder::new();
-        let solana_config = parse_solana_config();
+        let trezoa_config = parse_trezoa_config();
 
-        if let Some(config) = solana_config {
+        if let Some(config) = trezoa_config {
             builder = builder
                 .rpc_url(config.json_rpc_url)
                 .keypair_path(config.keypair_path.into())
@@ -118,19 +118,19 @@ impl CliConfig {
     }
 }
 
-fn parse_solana_config() -> Option<SolanaConfig> {
+fn parse_trezoa_config() -> Option<TrezoaConfig> {
     let home_path = home_dir().expect("Couldn't find home dir");
 
-    let solana_config_path = home_path
+    let trezoa_config_path = home_path
         .join(".config")
-        .join("solana")
+        .join("trezoa")
         .join("cli")
         .join("config.yml");
 
-    let config_file = File::open(solana_config_path).ok();
+    let config_file = File::open(trezoa_config_path).ok();
 
     if let Some(config_file) = config_file {
-        let config: SolanaConfig = serde_yaml::from_reader(config_file).ok()?;
+        let config: TrezoaConfig = serde_yaml::from_reader(config_file).ok()?;
         return Some(config);
     }
     None

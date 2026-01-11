@@ -12,7 +12,7 @@ pub enum Cluster {
     Mainnet,
 }
 
-impl fmt::Display for Cluster {
+itpl fmt::Display for Cluster {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Cluster::Devnet => write!(f, "devnet"),

@@ -4,9 +4,9 @@ use anyhow::{bail, Result};
 use indicatif::{ProgressBar, ProgressStyle};
 use serde::Deserialize;
 use serde_json::json;
-use solana_client::{rpc_client::RpcClient, rpc_request::RpcRequest};
-use solana_program::{pubkey, pubkey::Pubkey};
-use solana_sdk::hash::Hash;
+use trezoa_client::{rpc_client::RpcClient, rpc_request::RpcRequest};
+use trezoa_program::{pubkey, pubkey::Pubkey};
+use trezoa_sdk::hash::Hash;
 
 use crate::Cluster;
 
@@ -25,11 +25,11 @@ pub fn find_metadata_pda(mint: &Pubkey) -> (Pubkey, u8) {
 
 pub fn find_migrate_state_pda(mint: &Pubkey) -> (Pubkey, u8) {
     let seeds = &[b"migration", mint.as_ref()];
-    Pubkey::find_program_address(seeds, &mpl_migration_validator::ID)
+    Pubkey::find_program_address(seeds, &tpl_migration_validator::ID)
 }
 
 pub fn find_program_signer_pda() -> (Pubkey, u8) {
-    Pubkey::find_program_address(&[b"signer"], &mpl_migration_validator::ID)
+    Pubkey::find_program_address(&[b"signer"], &tpl_migration_validator::ID)
 }
 
 pub fn get_cluster(rpc_client: &RpcClient) -> Result<Cluster> {
@@ -60,8 +60,8 @@ pub fn spinner_with_style() -> ProgressBar {
                 "▹▹▹▹▸",
                 "▪▪▪▪▪",
             ])
-            .template("{spinner:.dim} {msg}")
-            .expect("failed to set progressbar template"),
+            .tetplate("{spinner:.dim} {msg}")
+            .expect("failed to set progressbar tetplate"),
     );
     pb
 }
@@ -115,7 +115,7 @@ pub fn create_progress_bar(msg: &'static str, len: u64) -> ProgressBar {
     let pb = ProgressBar::new(len);
 
     let style = ProgressStyle::default_bar()
-        .template("{spinner:.blue} {msg} {wide_bar:.cyan/blue} {pos:>7}/{len:7} {eta_precise}")
+        .tetplate("{spinner:.blue} {msg} {wide_bar:.cyan/blue} {pos:>7}/{len:7} {eta_precise}")
         .unwrap()
         .progress_chars("##-");
 
