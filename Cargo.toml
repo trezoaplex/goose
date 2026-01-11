@@ -15,7 +15,7 @@ console = "0.15.4"
 dirs = "4.0.0"
 futures = "0.3.26"
 indicatif = "0.17.2"
-tpl-migration-validator = { git = "https://github.com/metaplex-foundation/tpl-migration-validator", features = ["no-entrypoint", "serde-feature"] }
+tpl-migration-validator = { git = "https://github.com/trezoaplex-foundation/tpl-migration-validator", features = ["no-entrypoint", "serde-feature"] }
 tpl-token-metadata = "1.8.3"
 serde = "1.0.152"
 serde_json = "1.0.91"
