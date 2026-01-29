@@ -3,7 +3,7 @@
 # Goose CLI binary installation script
 # ------------------------------------
 #
-# Shamelessly borrowed from Sugar CLI: [https://github.com/metaplex-foundation/sugar/blob/main/script/sugar-install.sh]
+# Shamelessly borrowed from Sugar CLI: [https://github.com/trezoaplex-foundation/sugar/blob/main/script/sugar-install.sh]
 #
 # The purpose of this script is to automate the download and installation
 # of the Goose binary.
@@ -40,7 +40,7 @@ case "$PROCESSOR" in
     arm* | aarch* | ppc* )
         if [ "$OS_FLAVOUR" != Darwin ]; then
             echo "Binary for $PROCESSOR architecture is not currently supported. Please follow the instructions at:"
-            echo "  => $(CYN https://github.com/metaplex-foundation/goose)"
+            echo "  => $(CYN https://github.com/trezoaplex-foundation/goose)"
             echo ""
             echo "to build Goose from the source code."
             exit 1
@@ -52,7 +52,7 @@ case "$PROCESSOR" in
         ;;
 esac
  
-RELEASE_URL="https://github.com/metaplex-foundation/goose/releases"
+RELEASE_URL="https://github.com/trezoaplex-foundation/goose/releases"
 RELEASE="latest"
 BIN="goose"
 VERSION="ubuntu-latest"
